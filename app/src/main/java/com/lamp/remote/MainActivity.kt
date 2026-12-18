@@ -3,11 +3,17 @@ package com.lamp.remote
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.hardware.ConsumerIrManager
 import android.os.Bundle
+import android.view.Gravity
+import android.view.View
 import android.widget.*
 
 class MainActivity : Activity() {
+    private val TITLE = "IN HOME"
+    private val SUBTITLE = "Люстра"
     private lateinit var ir: ConsumerIrManager
 
     private fun nec(cmd: Int): IntArray {
@@ -23,53 +29,64 @@ class MainActivity : Activity() {
         return p.toIntArray()
     }
 
-    private fun send(cmd: Int) {
+    private fun send(cmd: Int?) {
+        if (cmd == null) {
+            Toast.makeText(this, "Код не найден", Toast.LENGTH_SHORT).show()
+            return
+        }
         if (ir.hasIrEmitter()) ir.transmit(38000, nec(cmd))
         else Toast.makeText(this, "Нет ИК-порта", Toast.LENGTH_SHORT).show()
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun btn(text: String, color: Int, action: () -> Unit): Button {
-        val b = Button(this)
-        b.text = text
-        b.setTextColor(Color.WHITE)
-        b.setBackgroundColor(color)
-        b.setOnClickListener { action() }
-        val lp = LinearLayout.LayoutParams(0, dp(64), 1f)
-        lp.setMargins(dp(4), dp(4), dp(4), dp(4))
-        b.layoutParams = lp
-        return b
+    private fun shape(color: Int, radiusDp: Int, oval: Boolean = false): GradientDrawable {
+        val g = GradientDrawable()
+        g.setColor(color)
+        if (oval) g.shape = GradientDrawable.OVAL else g.cornerRadius = dp(radiusDp).toFloat()
+        return g
     }
 
-    private fun row(root: LinearLayout, vararg v: Button) {
+    private fun key(label: String, cmd: Int?, wDp: Int, hDp: Int, round: Boolean,
+                    bg: Int = Color.rgb(238, 238, 240), fg: Int = Color.rgb(40, 40, 45)): TextView {
+        val t = TextView(this)
+        t.text = label
+        t.gravity = Gravity.CENTER
+        t.textSize = 14f
+        t.setTypeface(null, Typeface.BOLD)
+        t.setTextColor(fg)
+        t.background = shape(bg, 28, round)
+        t.alpha = if (cmd == null) 0.45f else 1f
+        t.setOnClickListener { send(cmd) }
+        val lp = LinearLayout.LayoutParams(dp(wDp), dp(hDp))
+        lp.setMargins(dp(6), dp(6), dp(6), dp(6))
+        t.layoutParams = lp
+        return t
+    }
+
+    private fun hrow(vararg v: View): LinearLayout {
         val r = LinearLayout(this)
         r.orientation = LinearLayout.HORIZONTAL
+        r.gravity = Gravity.CENTER
         for (x in v) r.addView(x)
-        root.addView(r)
+        return r
+    }
+
+    private fun spacer(): View {
+        val s = View(this)
+        s.layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+        return s
     }
 
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
         ir = getSystemService(Context.CONSUMER_IR_SERVICE) as ConsumerIrManager
-        val gray = Color.rgb(70, 70, 75)
-        val red = Color.rgb(200, 40, 30)
-        val warm = Color.rgb(170, 110, 30)
-        val root = LinearLayout(this)
-        root.orientation = LinearLayout.VERTICAL
-        root.setPadding(dp(12), dp(24), dp(12), dp(12))
-        root.setBackgroundColor(Color.rgb(20, 20, 24))
 
-        row(root, btn("Вкл/Выкл", red) { send(0x46) }, btn("Мигнуть", gray) { send(0x47) })
-        row(root, btn("Режим", gray) { send(0x45) })
-        row(root, btn("Ярче", gray) { send(0x40) }, btn("Темнее", gray) { send(0x53) })
-        row(root, btn("Холоднее K+", gray) { send(0x5e) })
-        row(root, btn("20%", gray) { send(0x15) }, btn("50%", gray) { send(0x1c) }, btn("100%", gray) { send(0x18) })
-        row(root, btn("3000K", warm) { send(0x0c) }, btn("Жёлтый", warm) { send(0x07) }, btn("Белый", gray) { send(0x09) })
+        val red = Color.rgb(220, 60, 40)
+        val body = LinearLayout(this)
+        body.orientation = LinearLayout.VERTICAL
+        body.gravity = Gravity.CENTER_HORIZONTAL
+        body.background = shape(Color.WHITE, 40)
+        body.setPadding(dp(20), dp(24), dp(20), dp(24))
 
-        val sv = ScrollView(this)
-        sv.setBackgroundColor(Color.rgb(20, 20, 24))
-        sv.addView(root)
-        setContentView(sv)
-    }
-}
+        val title = TextV
