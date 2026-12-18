@@ -12,8 +12,6 @@ import android.view.View
 import android.widget.*
 
 class MainActivity : Activity() {
-    private val TITLE = "IN HOME"
-    private val SUBTITLE = "INhome Comfort Mystery"
     private lateinit var ir: ConsumerIrManager
 
     private fun nec(cmd: Int): IntArray {
@@ -40,14 +38,14 @@ class MainActivity : Activity() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun shape(color: Int, radiusDp: Int, oval: Boolean = false): GradientDrawable {
+    private fun shape(color: Int, r: Int, oval: Boolean = false): GradientDrawable {
         val g = GradientDrawable()
         g.setColor(color)
-        if (oval) g.shape = GradientDrawable.OVAL else g.cornerRadius = dp(radiusDp).toFloat()
+        if (oval) g.shape = GradientDrawable.OVAL else g.cornerRadius = dp(r).toFloat()
         return g
     }
 
-    private fun key(label: String, cmd: Int?, wDp: Int, hDp: Int, round: Boolean,
+    private fun key(label: String, cmd: Int?, w: Int, h: Int, round: Boolean,
                     bg: Int = Color.rgb(238, 238, 240), fg: Int = Color.rgb(40, 40, 45)): TextView {
         val t = TextView(this)
         t.text = label
@@ -58,7 +56,7 @@ class MainActivity : Activity() {
         t.background = shape(bg, 28, round)
         t.alpha = if (cmd == null) 0.45f else 1f
         t.setOnClickListener { send(cmd) }
-        val lp = LinearLayout.LayoutParams(dp(wDp), dp(hDp))
+        val lp = LinearLayout.LayoutParams(dp(w), dp(h))
         lp.setMargins(dp(6), dp(6), dp(6), dp(6))
         t.layoutParams = lp
         return t
@@ -78,6 +76,23 @@ class MainActivity : Activity() {
         return s
     }
 
+    private fun label(text: String, size: Float, color: Int, bold: Boolean): TextView {
+        val t = TextView(this)
+        t.text = text
+        t.textSize = size
+        t.setTextColor(color)
+        t.gravity = Gravity.CENTER
+        if (bold) t.setTypeface(null, Typeface.BOLD)
+        return t
+    }
+
+    private fun wide(r: LinearLayout): LinearLayout {
+        r.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT)
+        return r
+    }
+
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
         ir = getSystemService(Context.CONSUMER_IR_SERVICE) as ConsumerIrManager
@@ -89,26 +104,17 @@ class MainActivity : Activity() {
         body.background = shape(Color.WHITE, 40)
         body.setPadding(dp(20), dp(24), dp(20), dp(24))
 
-                val sub = TextView(this)
-        sub.text = SUBTITLE
-        sub.textSize = 14f
-        sub.setTextColor(Color.GRAY)
-        sub.gravity = Gravity.CENTER
+        body.addView(label("IN HOME", 22f, Color.rgb(30, 30, 35), true))
+        val sub = label("Comfort Mystery", 14f, Color.GRAY, false)
         sub.setPadding(0, 0, 0, dp(12))
         body.addView(sub)
 
-        val top = hrow(
+        val top = wide(hrow(
             key("⏻", 0x46, 56, 56, true, red, Color.WHITE),
             spacer(),
-            key("30min", null, 76, 44, false)
-        )
-        top.gravity = Gravity.CENTER_VERTICAL
-        top.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            key("30min", null, 76, 44, false)))
         body.addView(top)
-
-        val modeRow = hrow(key("⟲", 0x45, 56, 56, true), spacer())
-        modeRow.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        body.addView(modeRow)
+        body.addView(wide(hrow(key("⟲", 0x45, 56, 56, true), spacer())))
 
         val pad = LinearLayout(this)
         pad.orientation = LinearLayout.VERTICAL
@@ -116,9 +122,14 @@ class MainActivity : Activity() {
         pad.background = shape(Color.rgb(246, 246, 248), 0, true)
         pad.setPadding(dp(10), dp(10), dp(10), dp(10))
         pad.addView(hrow(key("☀+", 0x40, 60, 60, true)))
-        pad.addView(hrow(key("K−", null, 60, 60, true), key("☾", null, 60, 60, true), key("K+", 0x5e, 60, 60, true)))
+        pad.addView(hrow(
+            key("K−", null, 60, 60, true),
+            key("☾", 0x15, 60, 60, true),
+            key("K+", 0x5e, 60, 60, true)))
         pad.addView(hrow(key("☀−", 0x53, 60, 60, true)))
-        val padLp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        val padLp = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT)
         padLp.setMargins(0, dp(8), 0, dp(8))
         pad.layoutParams = padLp
         body.addView(pad)
@@ -126,29 +137,14 @@ class MainActivity : Activity() {
         val pill = hrow(
             key("20%", 0x15, 78, 48, false, Color.TRANSPARENT),
             key("50%", 0x1c, 78, 48, false, Color.TRANSPARENT),
-            key("100%", 0x18, 78, 48, false, Color.TRANSPARENT)
-        )
+            key("100%", 0x18, 78, 48, false, Color.TRANSPARENT))
         pill.background = shape(Color.rgb(238, 238, 240), 30)
         body.addView(pill)
 
         body.addView(hrow(
             key("3000K", 0x0c, 76, 76, true),
             key("4000K", 0x07, 76, 76, true),
-            key("6500K", 0x09, 76, 76, true)
-        ))
-
-        val lbl = TextView(this)
-        lbl.text = "Найдено, но не опознано"
-        lbl.textSize = 12f
-        lbl.setTextColor(Color.GRAY)
-        lbl.gravity = Gravity.CENTER
-        lbl.setPadding(0, dp(14), 0, 0)
-        body.addView(lbl)
-        body.addView(hrow(
-            key("Мигнуть", 0x47, 90, 44, false),
-            key("Жёлтый", 0x07, 90, 44, false),
-            key("Белый", 0x09, 90, 44, false)
-        ))
+            key("6500K", 0x09, 76, 76, true)))
 
         val wrap = FrameLayout(this)
         wrap.setPadding(dp(16), dp(24), dp(16), dp(24))
