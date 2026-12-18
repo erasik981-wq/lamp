@@ -5,12 +5,10 @@ import android.content.Context
 import android.graphics.Color
 import android.hardware.ConsumerIrManager
 import android.os.Bundle
-import android.view.Gravity
 import android.widget.*
 
 class MainActivity : Activity() {
     private lateinit var ir: ConsumerIrManager
-    private var scan = 0
 
     private fun nec(cmd: Int): IntArray {
         val p = ArrayList<Int>()
@@ -69,15 +67,6 @@ class MainActivity : Activity() {
         row(root, btn("20%", gray) { send(0x15) }, btn("50%", gray) { send(0x1c) }, btn("100%", gray) { send(0x18) })
         row(root, btn("3000K", warm) { send(0x0c) }, btn("Жёлтый", warm) { send(0x07) }, btn("Белый", gray) { send(0x09) })
 
-        val info = TextView(this)
-        info.setTextColor(Color.LTGRAY)
-        info.gravity = Gravity.CENTER
-        info.text = "Поиск кодов: 0x00"
-        fun show() { info.text = "Поиск кодов: 0x" + scan.toString(16).padStart(2, '0') }
-        row(root, btn("<", gray) { scan = (scan + 255) % 256; show() },
-            btn("Отправить", gray) { send(scan) },
-            btn(">", gray) { scan = (scan + 1) % 256; show() })
-        root.addView(info)
         val sv = ScrollView(this)
         sv.setBackgroundColor(Color.rgb(20, 20, 24))
         sv.addView(root)
