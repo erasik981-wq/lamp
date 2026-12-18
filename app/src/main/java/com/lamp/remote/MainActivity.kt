@@ -133,8 +133,8 @@ class MainActivity : Activity() {
 
         body.addView(hrow(
             key("3000K", 0x0c, 76, 76, true),
-            key("4000K", null, 76, 76, true),
-            key("6500K", null, 76, 76, true)
+            key("4000K", 0x07, 76, 76, true),
+            key("6500K", 0x09, 76, 76, true)
         ))
 
         val lbl = TextView(this)
