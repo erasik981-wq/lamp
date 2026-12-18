@@ -13,7 +13,7 @@ import android.widget.*
 
 class MainActivity : Activity() {
     private val TITLE = "IN HOME"
-    private val SUBTITLE = "Люстра"
+    private val SUBTITLE = "INhome Comfort Mystery"
     private lateinit var ir: ConsumerIrManager
 
     private fun nec(cmd: Int): IntArray {
