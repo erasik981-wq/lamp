@@ -89,4 +89,73 @@ class MainActivity : Activity() {
         body.background = shape(Color.WHITE, 40)
         body.setPadding(dp(20), dp(24), dp(20), dp(24))
 
-        val title = TextV
+                val sub = TextView(this)
+        sub.text = SUBTITLE
+        sub.textSize = 14f
+        sub.setTextColor(Color.GRAY)
+        sub.gravity = Gravity.CENTER
+        sub.setPadding(0, 0, 0, dp(12))
+        body.addView(sub)
+
+        val top = hrow(
+            key("⏻", 0x46, 56, 56, true, red, Color.WHITE),
+            spacer(),
+            key("30min", null, 76, 44, false)
+        )
+        top.gravity = Gravity.CENTER_VERTICAL
+        top.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        body.addView(top)
+
+        val modeRow = hrow(key("⟲", 0x45, 56, 56, true), spacer())
+        modeRow.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        body.addView(modeRow)
+
+        val pad = LinearLayout(this)
+        pad.orientation = LinearLayout.VERTICAL
+        pad.gravity = Gravity.CENTER
+        pad.background = shape(Color.rgb(246, 246, 248), 0, true)
+        pad.setPadding(dp(10), dp(10), dp(10), dp(10))
+        pad.addView(hrow(key("☀+", 0x40, 60, 60, true)))
+        pad.addView(hrow(key("K−", null, 60, 60, true), key("☾", null, 60, 60, true), key("K+", 0x5e, 60, 60, true)))
+        pad.addView(hrow(key("☀−", 0x53, 60, 60, true)))
+        val padLp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        padLp.setMargins(0, dp(8), 0, dp(8))
+        pad.layoutParams = padLp
+        body.addView(pad)
+
+        val pill = hrow(
+            key("20%", 0x15, 78, 48, false, Color.TRANSPARENT),
+            key("50%", 0x1c, 78, 48, false, Color.TRANSPARENT),
+            key("100%", 0x18, 78, 48, false, Color.TRANSPARENT)
+        )
+        pill.background = shape(Color.rgb(238, 238, 240), 30)
+        body.addView(pill)
+
+        body.addView(hrow(
+            key("3000K", 0x0c, 76, 76, true),
+            key("4000K", null, 76, 76, true),
+            key("6500K", null, 76, 76, true)
+        ))
+
+        val lbl = TextView(this)
+        lbl.text = "Найдено, но не опознано"
+        lbl.textSize = 12f
+        lbl.setTextColor(Color.GRAY)
+        lbl.gravity = Gravity.CENTER
+        lbl.setPadding(0, dp(14), 0, 0)
+        body.addView(lbl)
+        body.addView(hrow(
+            key("Мигнуть", 0x47, 90, 44, false),
+            key("Жёлтый", 0x07, 90, 44, false),
+            key("Белый", 0x09, 90, 44, false)
+        ))
+
+        val wrap = FrameLayout(this)
+        wrap.setPadding(dp(16), dp(24), dp(16), dp(24))
+        wrap.addView(body)
+        val sv = ScrollView(this)
+        sv.setBackgroundColor(Color.rgb(24, 24, 28))
+        sv.addView(wrap)
+        setContentView(sv)
+    }
+}
